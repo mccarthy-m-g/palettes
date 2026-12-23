@@ -23,7 +23,7 @@ Imports:
     methods,
     pillar,
     rlang (>= 1.0.0),
-    purrr,
+    purrr (>= 1.0.0),
     prismatic,
     farver (>= 2.0.3),
     ggplot2 (>= 3.5.0),

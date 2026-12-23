@@ -64,17 +64,17 @@ colour_arith <- function(x, y, fn) {
   x <- args[[1]]
   y <- args[[2]]
 
-  # TODO: Restore NAs in output. Adding to an NA should return NA.
-  # TODO: Replace with purrr
-  fields <- vapply(
-    seq_along(x),
-    function(i) {
-      fn(x[[i]], y[[i]])
-    },
-    FUN.VALUE = character(1)
-  )
+  if (vec_is_empty(x)) {
+    return(pal_colour())
+  }
 
-  pal_colour(fields)
+  # TODO: Restore NAs in output. Adding to an NA should return NA.
+  purrr::map2_vec(
+    x,
+    y,
+    fn,
+    .ptype = pal_colour()
+  )
 }
 
 colour_plus_farver <- function(x, y) {
