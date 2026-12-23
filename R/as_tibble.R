@@ -31,11 +31,22 @@ as_tibble.palettes_colour <- function(x, ...) {
 #' @export
 #' @rdname as_tibble.palettes_colour
 as_tibble.palettes_palette <- function(x, ...) {
-
-  purrr::map_dfr(
+  out <- purrr::map(
     x,
-    function(x) tibble::tibble(colour = x),
-    .id = "palette"
+    function(x) tibble::tibble(colour = x)
   )
-
+  nms <- names(out)
+  if (is.null(nms)) {
+    names(out) <- as.character(seq_along(out))
+  } else {
+    missing_nms <- is.na(nms) | !nzchar(nms)
+    if (any(missing_nms)) {
+      names(out)[missing_nms] <- as.character(which(missing_nms))
+    }
+  }
+  purrr::list_rbind(
+    out,
+    names_to = "palette",
+    ptype = tibble::tibble(colour = pal_colour())
+  )
 }

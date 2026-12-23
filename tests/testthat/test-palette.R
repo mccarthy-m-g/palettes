@@ -34,6 +34,40 @@ test_that("as_tibble() works", {
   expect_identical(as_tibble(colour_palette), colour_tibble)
 })
 
+test_that("as_tibble() works with multiple, unnamed, partially named, and empty palettes", {
+  colour_palette <- pal_palette(a = c("red", "blue"), b = "green")
+  colour_tibble <- tibble(
+    palette = c("a", "a", "b"),
+    colour = pal_colour(c("red", "blue", "green"))
+  )
+  expect_identical(as_tibble(colour_palette), colour_tibble)
+
+  unnamed_palette <- pal_palette("red", "blue")
+  expect_identical(
+    as_tibble(unnamed_palette),
+    tibble(palette = c("1", "2"), colour = pal_colour(c("red", "blue")))
+  )
+
+  partial_palette <- pal_palette("red", b = c("blue", "green"))
+  expect_identical(
+    as_tibble(partial_palette),
+    tibble(
+      palette = c("1", "b", "b"),
+      colour = pal_colour(c("red", "blue", "green"))
+    )
+  )
+
+  empty_tibble <- as_tibble(pal_palette())
+  expect_s3_class(empty_tibble, "tbl_df")
+  expect_named(empty_tibble, c("palette", "colour"))
+  expect_identical(empty_tibble$palette, character())
+  expect_identical(empty_tibble$colour, pal_colour())
+  expect_identical(
+    vctrs::vec_rbind(empty_tibble, as_tibble(pal_palette(a = "red"))),
+    tibble(palette = "a", colour = pal_colour("red"))
+  )
+})
+
 # ------------------------------------------------------------------------------
 # pal_palette()
 

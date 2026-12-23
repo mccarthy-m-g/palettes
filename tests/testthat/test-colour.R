@@ -191,6 +191,17 @@ test_that("zero-length input works", {
   expect_identical(x + pal_colour(character()), pal_colour(character()))
   expect_length(x + pal_colour(character()), 0)
   expect_true(is_colour(x + pal_colour(character())))
+  expect_identical(pal_colour(c(a = "red")) + pal_colour(), pal_colour())
+  expect_identical(pal_colour(c(a = "red")) + pal_colour(character()), pal_colour())
+})
+
+test_that("colour addition recycles and keeps x names", {
+  x <- pal_colour(c(a = "red", b = "blue"))
+  y <- pal_colour("green")
+  expect_identical(
+    x + y,
+    stats::setNames(c(pal_colour("red") + y, pal_colour("blue") + y), c("a", "b"))
+  )
 })
 
 test_that("operators that are not supported fail with an error", {
